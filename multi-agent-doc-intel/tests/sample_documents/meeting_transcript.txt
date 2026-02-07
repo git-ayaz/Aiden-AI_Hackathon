@@ -1,0 +1,52 @@
+Project Aurora — Sprint Planning Meeting
+Date: February 5, 2026
+Attendees: Sarah Chen (PM), Raj Patel (Tech Lead), Emily Watson (Design Lead), James Liu (Backend), Priya Sharma (QA Lead), Tom Anderson (DevOps)
+
+Sarah Chen: Good morning everyone. Let's dive into the sprint planning for Sprint 14. We have three weeks until the beta launch on February 28th, and there's a lot to cover. Let me start with the status update from last sprint.
+
+Raj Patel: From the engineering side, we completed the authentication module and the core API refactor. However, the real-time notification system is still in progress. We hit some issues with WebSocket scaling — the current implementation can handle about 500 concurrent connections, but we need at least 5,000 for beta. James, can you elaborate?
+
+James Liu: Sure. The bottleneck is in our message broker setup. We're currently using a single Redis instance, and it's not going to scale. I've been researching options — we could either move to Redis Cluster or switch to a dedicated message queue like RabbitMQ. My recommendation is Redis Cluster since the team already knows Redis, but I need about three days to prototype and benchmark it. There's also the question of whether we need message persistence. If a user is offline, should they get notifications when they come back? That's a product decision we haven't made yet.
+
+Sarah Chen: Good point. I'll take that to the product team and get a decision by Thursday. For now, assume we do need persistence — it's better to build it in than bolt it on later. Emily, what's the design status?
+
+Emily Watson: The dashboard redesign is 90% complete. I've finalized all the mockups and the design system components. However, I'm blocked on the data visualization module. The charting library we selected — ChartWave — doesn't support the custom gradient fills that were approved in the design review. I've found an alternative called VizPro that does everything we need, but it's a paid library at $200 per month. I need budget approval for that. Also, the mobile responsive layouts are still TBD — I should have those ready by next Wednesday.
+
+Sarah Chen: I'll fast-track the budget request for VizPro today. Raj, can your team evaluate VizPro's API compatibility by Monday?
+
+Raj Patel: We can do that. I'll assign James to evaluate it over the weekend. One concern though — switching charting libraries this late could introduce regressions. We should plan for extra QA time. Priya, thoughts?
+
+Priya Sharma: Agreed. If we switch libraries, I'll need at least two extra days for regression testing on the visualization components. My current test plan assumes ChartWave. I'll need to rewrite about 40 test cases. Also, I want to flag that we still don't have a staging environment that mirrors production. Tom, when is that happening?
+
+Tom Anderson: The staging environment is my top priority this sprint. I've been working with AWS to get our infrastructure-as-code templates right. The main blocker is that we're waiting on the security team to approve our VPC configuration. I've sent three follow-ups and haven't gotten a response. If I don't hear back by Monday, I'm going to escalate to the CTO. Assuming I get approval, staging should be live by February 12th. But without it, we cannot do proper load testing before beta.
+
+Sarah Chen: That's a critical dependency. Tom, please loop me into the escalation if needed. Let me summarize the key action items and blockers.
+
+For this sprint, our priorities are:
+1. James will prototype Redis Cluster for WebSocket scaling — target completion by February 8th.
+2. Emily will complete mobile responsive layouts by February 12th.
+3. Raj's team will evaluate VizPro compatibility by Monday, February 9th.
+4. Tom will get staging environment live by February 12th, pending security approval.
+5. Priya will update the test plan to account for the potential charting library switch by February 10th.
+6. Sarah will get product decision on notification persistence by Thursday, February 6th.
+7. Sarah will submit budget approval request for VizPro today.
+
+Open questions we need resolved:
+- Should notifications persist for offline users? (Product team decision pending)
+- Can VizPro integrate with our existing build pipeline without major changes?
+- Will the security team approve the VPC configuration in time?
+
+Risks I'm tracking:
+- The February 28th beta deadline is tight given the WebSocket scaling work and potential library switch. If Redis Cluster prototyping reveals unexpected issues, we may need to cut scope.
+- No staging environment means no load testing, which is a significant risk for a beta launch.
+- Budget approval for VizPro could be delayed if finance requires additional justification. Emily, can you prepare a cost-benefit comparison just in case?
+
+Emily Watson: Will do. I'll have that ready by Friday.
+
+Raj Patel: One more thing — we should discuss the API rate limiting strategy. Currently there's no rate limiting on any endpoints, and for beta we absolutely need it. I can implement a basic token bucket algorithm, but we need to decide on the limits. I'd suggest 100 requests per minute for free tier and 1000 for premium. Does that work for product?
+
+Sarah Chen: I'll confirm those numbers with the product team alongside the notification persistence question. Let's plan for those limits as defaults and make them configurable.
+
+James Liu: Also, I just realized our database migration scripts haven't been tested against the production schema. There are about 15 migration files from the last two sprints that nobody has verified end-to-end. If one of those fails during deployment, it could be catastrophic. I'd recommend we allocate half a day specifically for migration testing.
+
+Sarah Chen: Absolutely. James, please add that to your sprint tasks — migration testing by February 11th. Alright, I think we have a solid plan. Let's reconvene on Wednesday for a mid-sprint check-in. Meeting adjourned.

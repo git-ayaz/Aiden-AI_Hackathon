@@ -47,16 +47,27 @@ A multi-agent AI system that processes long, unstructured documents and produces
 cd multi-agent-doc-intel
 
 # 2. Create virtual environment
-python -m venv venv && source venv/bin/activate
+python -m venv venv && source venv/bin/activate   # Windows: venv\Scripts\activate
 
 # 3. Install dependencies
 pip install -r requirements.txt
 
 # 4. Configure API key
-cp .env.example .env   # then edit .env with your OpenAI API key
+#    Edit .env and set your OpenAI API key
+nano .env
 ```
 
 ## Usage
+
+### Web UI (recommended)
+
+```bash
+streamlit run app.py
+```
+
+Opens at **http://localhost:8501**. Paste text, upload a `.txt` file, or load the sample document.
+
+### CLI
 
 ```bash
 # Run with the sample meeting transcript

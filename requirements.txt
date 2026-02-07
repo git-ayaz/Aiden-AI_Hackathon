@@ -4,3 +4,4 @@ litellm>=1.50.0
 jsonschema>=4.23.0
 python-dotenv>=1.0.0
 pydantic>=2.10.0
+streamlit>=1.40.0
